@@ -1,0 +1,151 @@
+PRÁCTICA TAW-251: SISTEMA DE GESTIÓN DE CINE
+INFORME DE IMPLEMENTACIÓN Y DESPLIEGUE
+
+DATOS GENERALES
+
+Asignatura: Tecnologías y Arquitecturas Web (TAW)
+Práctica: TAW-251
+Proyecto: Sistema de Gestión de Cine
+Tecnologías: NestJS, TypeORM, PostgreSQL y Docker
+
+1. INTRODUCCIÓN
+
+El presente informe describe la implementación, ejecución y despliegue del Sistema de Gestión de Cine desarrollado para la práctica TAW-251. La documentación funcional y el modelo de datos completos se encuentran especificados en el enunciado de la práctica; por este motivo, este documento se limita a explicar las decisiones técnicas adoptadas, el trabajo realizado, las pruebas ejecutadas y los resultados obtenidos.
+
+El sistema fue construido como una API REST que permite gestionar los datos del cine y realizar operaciones sobre los recursos definidos en el enunciado.
+
+2. OBJETIVOS DEL INFORME
+
+Los objetivos de este informe son:
+
+- Describir la arquitectura utilizada en el desarrollo de la API.
+- Presentar el proceso de implementación realizado.
+- Documentar el despliegue de la aplicación con Docker.
+- Presentar las pruebas básicas realizadas.
+- Mostrar los resultados disponibles para la demostración práctica.
+
+3. TECNOLOGÍAS UTILIZADAS
+
+- NestJS y TypeScript para la construcción de la API REST.
+- TypeORM para el acceso a la base de datos y las relaciones entre entidades.
+- PostgreSQL como sistema gestor de base de datos.
+- Docker y Docker Compose para facilitar el despliegue.
+- class-validator para validar los datos recibidos.
+- Swagger y Scalar para documentar y probar los endpoints.
+- Vitest para las pruebas automatizadas.
+
+4. ARQUITECTURA DE IMPLEMENTACIÓN
+
+La aplicación fue organizada siguiendo el patrón por capas:
+
+Cliente HTTP
+    ↓
+Controller
+    ↓
+Service
+    ↓
+Repository mediante TypeORM
+    ↓
+PostgreSQL
+
+Los controladores reciben las solicitudes y delegan las operaciones. Los servicios contienen la lógica de negocio y las comprobaciones necesarias. Los repositorios realizan las operaciones de persistencia sobre PostgreSQL.
+
+El proyecto se dividió en módulos independientes para cada recurso: salas, géneros, películas, funciones, clientes y boletos.
+
+5. IMPLEMENTACIÓN REALIZADA
+
+Se implementaron las entidades, relaciones y endpoints definidos en la práctica. También se incorporaron los siguientes elementos:
+
+- DTO de creación y actualización de datos.
+- Validación de entradas mediante class-validator.
+- Validación de identificadores mediante ParseIntPipe.
+- Borrado lógico con las columnas de creación, actualización y eliminación.
+- Excepciones descriptivas ante recursos inexistentes.
+- Validaciones de la venta de boletos.
+- Tabla intermedia película-género gestionada por TypeORM.
+- Entidad Boleto creada manualmente para gestionar su relación con funciones y clientes.
+- Documentación interactiva mediante Scalar.
+
+Las operaciones CRUD fueron probadas mediante Scalar y solicitudes HTTP.
+
+6. REGLAS DE NEGOCIO IMPLEMENTADAS
+
+En la venta de boletos se implementaron las siguientes comprobaciones:
+
+- El asiento debe encontrarse dentro de la capacidad de la sala.
+- Un asiento no puede venderse dos veces para la misma función.
+- Cuando no se recibe el precio pagado, se utiliza el precio de la función.
+- Las validaciones se mantienen al actualizar un boleto mediante PATCH.
+
+Si el dato recibido no cumple una regla, la API devuelve una respuesta Bad Request con un mensaje descriptivo.
+
+7. DESPLIEGUE
+
+La aplicación fue preparada para ejecutarse con Docker Compose. Este método inicia automáticamente la API y PostgreSQL sin requerir una instalación manual de la base de datos.
+
+Comando de despliegue:
+
+docker compose up --build -d
+
+Direcciones principales:
+
+- API: http://localhost:3000
+- Documentación Scalar: http://localhost:3000/docs
+- PostgreSQL externo: localhost:55432
+
+Para detener los servicios:
+
+docker compose down
+
+Los datos se mantienen mediante el volumen persistente cine_postgres.
+
+8. EJECUCIÓN PARA DEMOSTRACIÓN
+
+Se cargaron datos de ejemplo para comprobar el funcionamiento de los módulos y las relaciones.
+
+Los registros utilizados pueden consultarse desde las siguientes rutas:
+
+- GET /salas
+- GET /generos
+- GET /peliculas
+- GET /funciones
+- GET /clientes
+- GET /boletos
+
+Los recursos individuales pueden consultarse agregando su identificador a la ruta, por ejemplo:
+
+- GET /salas/1
+- GET /peliculas/1
+- GET /funciones/1
+- GET /boletos/1
+
+Las solicitudes POST, PATCH y DELETE pueden probarse desde Scalar.
+
+9. PRUEBAS REALIZADAS
+
+Las siguientes verificaciones fueron realizadas:
+
+- Compilación del proyecto con npm run build.
+- Ejecución de pruebas unitarias con npm test.
+- Construcción de la imagen Docker.
+- Levantamiento correcto de los contenedores.
+- Consulta de los recursos principales.
+- Verificación de relaciones entre entidades.
+- Acceso a la documentación Scalar.
+- Comprobación de las respuestas HTTP.
+
+Durante la revisión se confirmó que la API respondía correctamente y que los datos de prueba estaban disponibles en los seis módulos.
+
+10. RESULTADOS
+
+Como resultado se obtuvo una API REST modular, validada y documentada. El sistema permite consultar, crear, modificar y eliminar recursos mediante los endpoints definidos en la práctica. Además, el uso de Docker facilita que el proyecto pueda iniciarse en otro equipo sin realizar configuraciones manuales complejas.
+
+11. CONCLUSIONES
+
+La práctica permitió aplicar los conceptos de NestJS, TypeORM, relaciones entre entidades, validación de datos y operaciones REST en un proyecto práctico.
+
+El sistema cumple la funcionalidad principal de gestión del cine y permite comprobar las relaciones y reglas de negocio mediante Scalar o cualquier cliente HTTP.
+
+Docker Compose simplifica el despliegue al crear conjuntamente la API y la base de datos. Los datos se mantienen entre reinicios gracias al volumen persistente.
+
+El resultado final constituye una base funcional que puede ampliarse posteriormente con migraciones, autenticación, pruebas de integración y pruebas adicionales de las reglas de negocio.

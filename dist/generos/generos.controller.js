@@ -8,7 +8,7 @@ var __param = (this && this.__param) || function (paramIndex, decorator) {
     return function (target, key) { decorator(target, key, paramIndex); }
 };
 import { Body, Controller, Delete, Get, Inject, ParseIntPipe, Patch, Post, Param, ValidationPipe } from '@nestjs/common';
-import { ApiTags } from '@nestjs/swagger';
+import { ApiBody, ApiTags } from '@nestjs/swagger';
 import { GenerosService } from './generos.service.js';
 import { CreateGeneroDto } from './dto/create-genero.dto.js';
 import { UpdateGeneroDto } from './dto/update-genero.dto.js';
@@ -35,6 +35,7 @@ let GenerosController = class GenerosController {
 };
 __decorate([
     Post(),
+    ApiBody({ description: 'Datos del género a crear', schema: { type: 'object', required: ['nombre', 'descripcion'], properties: { nombre: { type: 'string', example: 'Acción' }, descripcion: { type: 'string', example: 'Películas con acción' } } } }),
     __param(0, Body(new ValidationPipe({ expectedType: CreateGeneroDto })))
 ], GenerosController.prototype, "create", null);
 __decorate([
@@ -46,6 +47,7 @@ __decorate([
 ], GenerosController.prototype, "findOne", null);
 __decorate([
     Patch(':id'),
+    ApiBody({ description: 'Datos parciales del género a actualizar', schema: { type: 'object', properties: { nombre: { type: 'string' }, descripcion: { type: 'string' } } } }),
     __param(0, Param('id', ParseIntPipe)),
     __param(1, Body(new ValidationPipe({ expectedType: UpdateGeneroDto })))
 ], GenerosController.prototype, "update", null);

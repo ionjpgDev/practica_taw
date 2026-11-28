@@ -8,7 +8,7 @@ var __param = (this && this.__param) || function (paramIndex, decorator) {
     return function (target, key) { decorator(target, key, paramIndex); }
 };
 import { Body, Controller, Delete, Get, Inject, ParseIntPipe, Patch, Post, Param, ValidationPipe } from '@nestjs/common';
-import { ApiCreatedResponse, ApiOkResponse, ApiTags } from '@nestjs/swagger';
+import { ApiBody, ApiCreatedResponse, ApiOkResponse, ApiTags } from '@nestjs/swagger';
 import { SalasService } from './salas.service.js';
 import { CreateSalaDto } from './dto/create-sala.dto.js';
 import { UpdateSalaDto } from './dto/update-sala.dto.js';
@@ -35,6 +35,7 @@ let SalasController = class SalasController {
 };
 __decorate([
     Post(),
+    ApiBody({ description: 'Datos de la sala a crear', schema: { type: 'object', required: ['nombre', 'capacidad', 'tipo'], properties: { nombre: { type: 'string', example: 'Sala 1' }, capacidad: { type: 'integer', example: 120 }, tipo: { type: 'string', enum: ['2D', '3D', 'IMAX'], example: '3D' } } } }),
     ApiCreatedResponse({ description: 'Sala creada' }),
     __param(0, Body(new ValidationPipe({ expectedType: CreateSalaDto })))
 ], SalasController.prototype, "create", null);
@@ -49,6 +50,7 @@ __decorate([
 ], SalasController.prototype, "findOne", null);
 __decorate([
     Patch(':id'),
+    ApiBody({ description: 'Datos parciales de la sala a actualizar', schema: { type: 'object', properties: { nombre: { type: 'string' }, capacidad: { type: 'integer' }, tipo: { type: 'string', enum: ['2D', '3D', 'IMAX'] } } } }),
     __param(0, Param('id', ParseIntPipe)),
     __param(1, Body(new ValidationPipe({ expectedType: UpdateSalaDto })))
 ], SalasController.prototype, "update", null);

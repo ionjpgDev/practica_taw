@@ -8,7 +8,7 @@ var __param = (this && this.__param) || function (paramIndex, decorator) {
     return function (target, key) { decorator(target, key, paramIndex); }
 };
 import { Body, Controller, Delete, Get, Inject, ParseIntPipe, Patch, Post, Param, ValidationPipe } from '@nestjs/common';
-import { ApiTags } from '@nestjs/swagger';
+import { ApiBody, ApiTags } from '@nestjs/swagger';
 import { ClientesService } from './clientes.service.js';
 import { CreateClienteDto } from './dto/create-cliente.dto.js';
 import { UpdateClienteDto } from './dto/update-cliente.dto.js';
@@ -35,6 +35,7 @@ let ClientesController = class ClientesController {
 };
 __decorate([
     Post(),
+    ApiBody({ description: 'Datos del cliente a crear', schema: { type: 'object', required: ['nombres', 'paterno', 'materno', 'email'], properties: { nombres: { type: 'string', example: 'Ana' }, paterno: { type: 'string', example: 'García' }, materno: { type: 'string', example: 'López' }, email: { type: 'string', format: 'email', example: 'ana@example.com' } } } }),
     __param(0, Body(new ValidationPipe({ expectedType: CreateClienteDto })))
 ], ClientesController.prototype, "create", null);
 __decorate([
@@ -46,6 +47,7 @@ __decorate([
 ], ClientesController.prototype, "findOne", null);
 __decorate([
     Patch(':id'),
+    ApiBody({ description: 'Datos parciales del cliente a actualizar', schema: { type: 'object', properties: { nombres: { type: 'string' }, paterno: { type: 'string' }, materno: { type: 'string' }, email: { type: 'string', format: 'email' } } } }),
     __param(0, Param('id', ParseIntPipe)),
     __param(1, Body(new ValidationPipe({ expectedType: UpdateClienteDto })))
 ], ClientesController.prototype, "update", null);

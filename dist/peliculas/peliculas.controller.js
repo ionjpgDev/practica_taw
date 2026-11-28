@@ -8,7 +8,7 @@ var __param = (this && this.__param) || function (paramIndex, decorator) {
     return function (target, key) { decorator(target, key, paramIndex); }
 };
 import { Body, Controller, Delete, Get, Inject, ParseIntPipe, Patch, Post, Param, ValidationPipe } from '@nestjs/common';
-import { ApiTags } from '@nestjs/swagger';
+import { ApiBody, ApiTags } from '@nestjs/swagger';
 import { PeliculasService } from './peliculas.service.js';
 import { CreatePeliculaDto } from './dto/create-pelicula.dto.js';
 import { UpdatePeliculaDto } from './dto/update-pelicula.dto.js';
@@ -18,30 +18,17 @@ let PeliculasController = class PeliculasController {
     constructor(service) {
         this.service = service;
     }
-    create(dto) {
-        return this.service.create(dto);
-    }
-    findAll() {
-        return this.service.findAll();
-    }
-    findOne(id) {
-        return this.service.findOne(id);
-    }
-    update(id, dto) {
-        return this.service.update(id, dto);
-    }
-    remove(id) {
-        return this.service.remove(id);
-    }
-    asignar(id, dto) {
-        return this.service.asignarGeneros(id, dto.idGeneros);
-    }
-    quitar(id, idGenero) {
-        return this.service.quitarGenero(id, idGenero);
-    }
+    create(dto) { return this.service.create(dto); }
+    findAll() { return this.service.findAll(); }
+    findOne(id) { return this.service.findOne(id); }
+    update(id, dto) { return this.service.update(id, dto); }
+    remove(id) { return this.service.remove(id); }
+    asignar(id, dto) { return this.service.asignarGeneros(id, dto.idGeneros); }
+    quitar(id, idGenero) { return this.service.quitarGenero(id, idGenero); }
 };
 __decorate([
     Post(),
+    ApiBody({ description: 'Datos de la película y géneros opcionales', schema: { type: 'object', required: ['titulo', 'sinopsis', 'duracionMin', 'clasificacion'], properties: { titulo: { type: 'string', example: 'Interestelar' }, sinopsis: { type: 'string' }, duracionMin: { type: 'integer', example: 169 }, clasificacion: { type: 'string', enum: ['ATP', '+13', '+18'] }, idGeneros: { type: 'array', items: { type: 'integer' }, example: [1, 2] } } } }),
     __param(0, Body(new ValidationPipe({ expectedType: CreatePeliculaDto })))
 ], PeliculasController.prototype, "create", null);
 __decorate([
@@ -53,6 +40,7 @@ __decorate([
 ], PeliculasController.prototype, "findOne", null);
 __decorate([
     Patch(':id'),
+    ApiBody({ description: 'Datos parciales de la película a actualizar', schema: { type: 'object', properties: { titulo: { type: 'string' }, sinopsis: { type: 'string' }, duracionMin: { type: 'integer' }, clasificacion: { type: 'string', enum: ['ATP', '+13', '+18'] }, idGeneros: { type: 'array', items: { type: 'integer' } } } } }),
     __param(0, Param('id', ParseIntPipe)),
     __param(1, Body(new ValidationPipe({ expectedType: UpdatePeliculaDto })))
 ], PeliculasController.prototype, "update", null);
@@ -62,6 +50,7 @@ __decorate([
 ], PeliculasController.prototype, "remove", null);
 __decorate([
     Post(':id/generos'),
+    ApiBody({ description: 'Arreglo de identificadores de géneros', schema: { type: 'object', required: ['idGeneros'], properties: { idGeneros: { type: 'array', items: { type: 'integer' }, example: [1, 2] } } } }),
     __param(0, Param('id', ParseIntPipe)),
     __param(1, Body(new ValidationPipe({ expectedType: AsignarGenerosDto })))
 ], PeliculasController.prototype, "asignar", null);

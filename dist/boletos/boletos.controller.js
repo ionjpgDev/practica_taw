@@ -8,7 +8,7 @@ var __param = (this && this.__param) || function (paramIndex, decorator) {
     return function (target, key) { decorator(target, key, paramIndex); }
 };
 import { Body, Controller, Delete, Get, Inject, ParseIntPipe, Patch, Post, Param, ValidationPipe } from '@nestjs/common';
-import { ApiTags } from '@nestjs/swagger';
+import { ApiBody, ApiTags } from '@nestjs/swagger';
 import { BoletosService } from './boletos.service.js';
 import { CreateBoletoDto } from './dto/create-boleto.dto.js';
 import { UpdateBoletoDto } from './dto/update-boleto.dto.js';
@@ -25,6 +25,7 @@ let BoletosController = class BoletosController {
 };
 __decorate([
     Post(),
+    ApiBody({ description: 'Datos de la venta del boleto', schema: { type: 'object', required: ['idFuncion', 'idCliente', 'numeroAsiento'], properties: { idFuncion: { type: 'integer', example: 1 }, idCliente: { type: 'integer', example: 1 }, numeroAsiento: { type: 'integer', example: 15 }, precioPagado: { type: 'number', example: 8.5 } } } }),
     __param(0, Body(new ValidationPipe({ expectedType: CreateBoletoDto })))
 ], BoletosController.prototype, "create", null);
 __decorate([
@@ -36,6 +37,7 @@ __decorate([
 ], BoletosController.prototype, "findOne", null);
 __decorate([
     Patch(':id'),
+    ApiBody({ description: 'Datos parciales del boleto a actualizar', schema: { type: 'object', properties: { idFuncion: { type: 'integer' }, idCliente: { type: 'integer' }, numeroAsiento: { type: 'integer' }, precioPagado: { type: 'number' } } } }),
     __param(0, Param('id', ParseIntPipe)),
     __param(1, Body(new ValidationPipe({ expectedType: UpdateBoletoDto })))
 ], BoletosController.prototype, "update", null);
