@@ -1,0 +1,56 @@
+var __decorate = (this && this.__decorate) || function (decorators, target, key, desc) {
+    var c = arguments.length, r = c < 3 ? target : desc === null ? desc = Object.getOwnPropertyDescriptor(target, key) : desc, d;
+    if (typeof Reflect === "object" && typeof Reflect.decorate === "function") r = Reflect.decorate(decorators, target, key, desc);
+    else for (var i = decorators.length - 1; i >= 0; i--) if (d = decorators[i]) r = (c < 3 ? d(r) : c > 3 ? d(target, key, r) : d(target, key)) || r;
+    return c > 3 && r && Object.defineProperty(target, key, r), r;
+};
+import { Module } from '@nestjs/common';
+import { ConfigModule, ConfigService } from '@nestjs/config';
+import { TypeOrmModule } from '@nestjs/typeorm';
+import { createObserveModule } from '@nestjs/observe';
+import { AppController } from './app.controller.js';
+import { AppService } from './app.service.js';
+import { SalasModule } from './salas/salas.module.js';
+import { GenerosModule } from './generos/generos.module.js';
+import { PeliculasModule } from './peliculas/peliculas.module.js';
+import { FuncionesModule } from './funciones/funciones.module.js';
+import { ClientesModule } from './clientes/clientes.module.js';
+import { BoletosModule } from './boletos/boletos.module.js';
+export const { ObserveModule, ObserveInstrument } = createObserveModule();
+let AppModule = class AppModule {
+};
+AppModule = __decorate([
+    Module({
+        imports: [
+            ConfigModule.forRoot({ isGlobal: true }),
+            TypeOrmModule.forRootAsync({
+                inject: [ConfigService],
+                useFactory: (config) => ({
+                    type: 'postgres',
+                    host: config.get('DB_HOST', 'localhost'),
+                    port: config.get('DB_PORT', 5432),
+                    username: config.get('DB_USERNAME', 'postgres'),
+                    password: config.get('DB_PASSWORD', 'postgres'),
+                    database: config.get('DB_DATABASE', 'cine'),
+                    autoLoadEntities: true,
+                    synchronize: config.get('DB_SYNCHRONIZE', 'true') === 'true',
+                }),
+            }),
+            ObserveModule.forRoot({
+                appKey: process.env.OBSERVE_APP_KEY ?? 'YOUR_APP_KEY',
+                appSecret: process.env.OBSERVE_APP_SECRET ?? 'YOUR_APP_SECRET',
+                serviceId: 'practica_taw',
+            }),
+            SalasModule,
+            GenerosModule,
+            PeliculasModule,
+            FuncionesModule,
+            ClientesModule,
+            BoletosModule,
+        ],
+        controllers: [AppController],
+        providers: [AppService],
+    })
+], AppModule);
+export { AppModule };
+//# sourceMappingURL=app.module.js.map
