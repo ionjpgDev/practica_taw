@@ -23,118 +23,99 @@
 
 # Sistema de Gestión de Cine — NestJS
 
-API REST para gestionar un sistema de cine: salas, géneros, películas, funciones, clientes y venta de boletos. El proyecto utiliza una arquitectura por capas de controlador, servicio y repositorio, e incluye validaciones, borrado lógico y documentación interactiva.
+API REST para gestionar salas, géneros, películas, funciones, clientes y venta de boletos. Incluye NestJS, TypeORM, PostgreSQL, validaciones con class-validator y documentación interactiva con Scalar.
 
-## Tecnologías utilizadas
+## Despliegue rápido
 
-- NestJS
-- TypeScript
-- TypeORM
-- PostgreSQL
-- class-validator
-- class-transformer
-- Scalar
-- Swagger/OpenAPI
-- Docker y Docker Compose
-
-## Requisitos previos
-
-- Node.js 24 o compatible
-- npm
-- PostgreSQL 17 o compatible
-- Docker y Docker Compose, opcionalmente
-- Git
-
-## Instalación
-
-1. Clona el repositorio:
+Solo necesitas Docker y Docker Compose:
 
 ```bash
-git clone <URL_DEL_REPOSITORIO>
+git clone https://github.com/ionjpgDev/practica_taw.git
 cd practica_taw
+docker compose up --build -d
 ```
 
-2. Instala las dependencias:
-
-```bash
-npm install
-```
-
-3. Crea el archivo de variables de entorno:
-
-```bash
-cp .env.example .env
-```
-
-4. Edita las variables necesarias en `.env`:
-
-```dotenv
-PORT=3000
-DB_HOST=localhost
-DB_PORT=5432
-DB_USERNAME=postgres
-DB_PASSWORD=postgres
-DB_DATABASE=cine
-DB_SYNCHRONIZE=true
-```
-
-- `PORT`: puerto en el que se ejecutará la API.
-- `DB_HOST`: host de PostgreSQL.
-- `DB_PORT`: puerto de PostgreSQL.
-- `DB_USERNAME`: usuario de la base de datos.
-- `DB_PASSWORD`: contraseña del usuario.
-- `DB_DATABASE`: nombre de la base de datos.
-- `DB_SYNCHRONIZE`: permite que TypeORM cree o actualice las tablas durante el desarrollo. Usa `false` en producción.
-
-## Configuración de PostgreSQL
-
-Crea una base de datos llamada `cine` desde `psql`:
-
-```sql
-CREATE DATABASE cine;
-```
-
-Verifica que el usuario indicado en `.env` tenga permisos para crear y modificar tablas. La base de datos puede crearse con este comando si PostgreSQL está instalado localmente:
-
-```bash
-psql -U postgres -c "CREATE DATABASE cine;"
-```
-
-TypeORM creará automáticamente las tablas al iniciar la aplicación cuando `DB_SYNCHRONIZE=true`.
-
-## Ejecutar sin Docker
-
-```bash
-npm run start:dev
-```
-
-La API quedará disponible en:
+La aplicación crea automáticamente PostgreSQL, la base de datos `cine`, las tablas y el volumen persistente.
 
 - API: `http://localhost:3000`
 - Documentación Scalar: `http://localhost:3000/docs`
+- PostgreSQL: `localhost:55432`
 
-## Ejecutar con Docker Compose
-
-```bash
-docker compose up --build
-```
-
-Los servicios utilizan:
-
-- API: `http://localhost:3000`
-- PostgreSQL interno: `postgres:5432`
-- PostgreSQL externo del equipo: `localhost:55432`
-
-Para detener los contenedores:
+Para detener los servicios:
 
 ```bash
 docker compose down
 ```
 
-Para eliminar también los datos persistidos:
+Para detener los servicios y eliminar los datos:
 
 ```bash
 docker compose down -v
+```
+
+## Tecnologías
+
+- NestJS
+- TypeScript
+- TypeORM
+- PostgreSQL
+- Docker y Docker Compose
+- class-validator
+- Scalar y Swagger/OpenAPI
+
+## Requisitos
+
+- Docker
+- Docker Compose
+- Git
+
+Node.js y npm solo son necesarios para ejecutar el proyecto fuera de Docker.
+
+## Base de datos Docker
+
+Compose configura automáticamente:
+
+- Base de datos: `cine`
+- Usuario: `postgres`
+- Contraseña: `postgres`
+- Puerto externo: `55432`
+- Puerto interno: `5432`
+- Volumen persistente: `cine_postgres`
+
+Acceso a PostgreSQL:
+
+```bash
+docker compose exec postgres psql -U postgres -d cine
+```
+
+Los datos se conservan al reiniciar con:
+
+```bash
+docker compose down
+docker compose up --build -d
+```
+
+## Ejecución local opcional
+
+Esta opción solo ejecuta la API fuera de Docker. PostgreSQL seguirá ejecutándose en Docker.
+
+```bash
+npm install
+cp .env.example .env
+docker compose up -d postgres
+npm run start:dev
+```
+
+Variables necesarias en `.env`:
+
+```dotenv
+PORT=3000
+DB_HOST=localhost
+DB_PORT=55432
+DB_USERNAME=postgres
+DB_PASSWORD=postgres
+DB_DATABASE=cine
+DB_SYNCHRONIZE=true
 ```
 
 ## Endpoints principales
@@ -191,20 +172,15 @@ docker compose down -v
 
 ## Reglas de venta de boletos
 
-- La función y el cliente deben existir.
-- El número de asiento debe estar entre `1` y la capacidad de la sala.
-- No se puede vender el mismo asiento dos veces para la misma función.
-- Si no se informa `precioPagado`, se utiliza el precio de la función.
-- Estas reglas también se aplican al actualizar un boleto mediante `PATCH`.
+- El asiento debe estar entre `1` y la capacidad de la sala.
+- Un asiento no puede venderse dos veces para la misma función.
+- Si no se envía `precioPagado`, se usa el precio de la función.
+- Las reglas se aplican también al actualizar mediante `PATCH`.
 - Los métodos `DELETE` realizan borrado lógico.
 
 ## Documentación Scalar
 
-Abre la documentación interactiva en:
-
 `http://localhost:3000/docs`
-
-Desde Scalar puedes consultar los cuerpos esperados, probar solicitudes y revisar las respuestas de todos los endpoints.
 
 ## Estructura del proyecto
 
@@ -220,41 +196,17 @@ src/
 └── boletos/
 ```
 
-Cada módulo contiene:
-
-```text
-module/
-├── dto/
-├── entities/
-├── module.controller.ts
-├── module.service.ts
-└── module.module.ts
-```
-
 ## Comandos útiles
 
 ```bash
-npm run start:dev
+docker compose ps
+docker compose logs -f api
+docker compose logs -f postgres
 npm run build
 npm test
 npm run test:e2e
-npm run lint
-npm run format
 ```
 
-## Datos de prueba
+## Autenticación
 
-La base de datos desplegada puede contener datos de ejemplo. Puedes comprobarlos con:
-
-- `GET /salas`
-- `GET /generos`
-- `GET /peliculas`
-- `GET /funciones`
-- `GET /clientes`
-- `GET /boletos`
-
-No utilices rutas con barras dobles, por ejemplo `//salas/`. Usa una sola barra: `/salas`.
-
-## Autenticación JWT
-
-Este proyecto no incluye autenticación JWT actualmente. Por tanto, no existen endpoints `/auth/register` ni `/auth/login`, y los métodos modificadores no requieren token.
+El proyecto no incluye autenticación JWT, por lo que no existen actualmente los endpoints `/auth/register` ni `/auth/login`.
