@@ -7,7 +7,6 @@ var __decorate = (this && this.__decorate) || function (decorators, target, key,
 import { Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { TypeOrmModule } from '@nestjs/typeorm';
-import { createObserveModule } from '@nestjs/observe';
 import { AppController } from './app.controller.js';
 import { AppService } from './app.service.js';
 import { SalasModule } from './salas/salas.module.js';
@@ -16,7 +15,6 @@ import { PeliculasModule } from './peliculas/peliculas.module.js';
 import { FuncionesModule } from './funciones/funciones.module.js';
 import { ClientesModule } from './clientes/clientes.module.js';
 import { BoletosModule } from './boletos/boletos.module.js';
-export const { ObserveModule, ObserveInstrument } = createObserveModule();
 let AppModule = class AppModule {
 };
 AppModule = __decorate([
@@ -35,11 +33,6 @@ AppModule = __decorate([
                     autoLoadEntities: true,
                     synchronize: config.get('DB_SYNCHRONIZE', 'true') === 'true',
                 }),
-            }),
-            ObserveModule.forRoot({
-                appKey: process.env.OBSERVE_APP_KEY ?? 'YOUR_APP_KEY',
-                appSecret: process.env.OBSERVE_APP_SECRET ?? 'YOUR_APP_SECRET',
-                serviceId: 'practica_taw',
             }),
             SalasModule,
             GenerosModule,

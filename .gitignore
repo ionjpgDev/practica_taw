@@ -1,3 +1,11 @@
-
-# NestJS Observe key pair
+node_modules/
+dist/
 .env
+.env.*
+!.env.example
+coverage/
+*.tsbuildinfo
+.agents/
+.claude/
+AGENTS.md
+CLAUDE.md
